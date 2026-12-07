@@ -1,0 +1,71 @@
+name: CD
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-preflight:
+    name: Release Preflight & Build Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check build artifacts readiness
+        id: check
+        run: |
+          if [ -f "package.json" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Pre-M0 spec phase: application packages not scaffolded yet."
+          fi
+
+      - name: Setup Node.js
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build production bundles
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          if [ -f "pnpm-lock.yaml" ]; then
+            corepack enable
+            pnpm install --frozen-lockfile
+            pnpm run build
+          else
+            npm ci || npm install
+            npm run build
+          fi
+
+  deploy:
+    name: Deploy (${{ inputs.environment || 'production' }})
+    needs: release-preflight
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deployment placeholder (activate in M4 Alpha)
+        run: |
+          TARGET="${{ inputs.environment || 'production' }}"
+          echo "Target environment: $TARGET"
+          echo "Ref: ${{ github.ref }}"
+          echo "Configure container registry / hosting secrets in M4 to enable automated deployment."

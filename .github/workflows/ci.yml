@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec-integrity:
+    name: Spec & Documentation Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required specification files exist
+        run: |
+          set -euo pipefail
+          required_files=(
+            "README.md"
+            "SPEC.md"
+            "docs/spec/01-world-lod-and-simulation.md"
+            "docs/spec/02-axiomatic-harness-verdict-and-1of1.md"
+            "docs/spec/03-architecture-data-and-webui.md"
+            "docs/spec/04-mvp-roadmap-and-evals.md"
+          )
+          for f in "${required_files[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "Missing required file: $f"
+              exit 1
+            fi
+          done
+          echo "All required spec files present."
+
+      - name: Check relative markdown links
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          link_re = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
+          errors = []
+
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in ('.git', 'node_modules', 'dist', 'build')]
+              for fname in files:
+                  if not fname.endswith('.md'):
+                      continue
+                  fpath = os.path.join(root, fname)
+                  with open(fpath, 'r', encoding='utf-8') as f:
+                      content = f.read()
+                  for match in link_re.finditer(content):
+                      target = match.group(1).strip()
+                      if not target or target.startswith(('http://', 'https://', 'mailto:', '#')):
+                          continue
+                      rel_path = target.split('#', 1)[0]
+                      if not rel_path:
+                          continue
+                      resolved = os.path.normpath(os.path.join(root, rel_path))
+                      if not os.path.exists(resolved):
+                          errors.append(f"{fpath} -> broken link: {target} (resolved: {resolved})")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("All relative markdown links are valid.")
+          PY
+
+  app-ci:
+    name: TypeScript Monorepo Lint, Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect monorepo workspace
+        id: workspace
+        run: |
+          if [ -f "package.json" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No package.json yet (pre-M0 spec phase). Skipping TypeScript build/test."
+          fi
+
+      - name: Setup Node.js
+        if: steps.workspace.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        if: steps.workspace.outputs.ready == 'true' && hashFiles('pnpm-lock.yaml') != ''
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        if: steps.workspace.outputs.ready == 'true'
+        run: |
+          if [ -f "pnpm-lock.yaml" ]; then
+            pnpm install --frozen-lockfile
+          elif [ -f "package-lock.json" ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Run lint, typecheck, build, and tests
+        if: steps.workspace.outputs.ready == 'true'
+        run: |
+          PM="npm run"
+          if [ -f "pnpm-lock.yaml" ]; then
+            PM="pnpm run"
+          fi
+          for script in lint typecheck build test; do
+            if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['$script'] ? 0 : 1)"; then
+              echo "Running $script..."
+              $PM "$script"
+            else
+              echo "Script '$script' not defined yet; skipping."
+            fi
+          done
