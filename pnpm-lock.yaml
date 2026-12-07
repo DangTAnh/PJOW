@@ -18,8 +18,26 @@ importers:
         specifier: ^3.0.8
         version: 3.2.7(@types/node@22.20.7)
 
+  packages/axiomatic-harness:
+    dependencies:
+      '@pjow/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
   packages/shared-contracts:
     dependencies:
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
+  packages/world-lod:
+    dependencies:
+      '@pjow/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
       zod:
         specifier: ^3.24.2
         version: 3.25.76
