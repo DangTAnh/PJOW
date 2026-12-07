@@ -109,14 +109,14 @@ jobs:
             npm install
           fi
 
-      - name: Run lint, typecheck, build, and tests
+      - name: Run build, lint, typecheck, and tests
         if: steps.workspace.outputs.ready == 'true'
         run: |
           PM="npm run"
           if [ -f "pnpm-lock.yaml" ]; then
             PM="pnpm run"
           fi
-          for script in lint typecheck build test; do
+          for script in build lint typecheck test; do
             if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['$script'] ? 0 : 1)"; then
               echo "Running $script..."
               $PM "$script"
