@@ -124,3 +124,18 @@ jobs:
               echo "Script '$script' not defined yet; skipping."
             fi
           done
+
+      - name: Run Golden Eval Suite (EVAL-01..EVAL-11 & Exit Gates)
+        if: steps.workspace.outputs.ready == 'true'
+        run: |
+          PM="npm run"
+          if [ -f "pnpm-lock.yaml" ]; then
+            PM="pnpm run"
+          fi
+          if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['eval'] ? 0 : 1)"; then
+            echo "Running Golden Eval Suite (all evals + M0..M5 exit gates)..."
+            $PM eval
+          else
+            echo "Script 'eval' not defined in package.json."
+            exit 1
+          fi

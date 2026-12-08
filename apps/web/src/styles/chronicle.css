@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --pjow-obsidian: #0c0b0a;
+  --pjow-charcoal: #141210;
+  --pjow-parchment: #d8cfc2;
+  --pjow-parchment-dim: #9e9384;
+  --pjow-ash: #6b6257;
+  --pjow-ember: #944234;
+  --pjow-brass: #9e825a;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--pjow-obsidian);
+    color: var(--pjow-parchment);
+  }
+
+  body {
+    font-family:
+      "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
+      Georgia, Cambria, "Times New Roman", serif;
+    background-image:
+      radial-gradient(ellipse at top, rgba(148, 66, 52, 0.06) 0%, transparent 52%),
+      radial-gradient(ellipse at bottom, rgba(158, 130, 90, 0.04) 0%, transparent 55%);
+    background-attachment: fixed;
+  }
+}
+
+.font-chronicle {
+  font-family:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
+    Georgia, Cambria, "Times New Roman", serif;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.font-status {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+.chronicle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(158, 130, 90, 0.22) transparent;
+}
+
+.chronicle-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chronicle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chronicle-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(158, 130, 90, 0.22);
+  border-radius: 9999px;
+}
+
+@keyframes ember-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ink-caret {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-ember-breathe {
+  animation: ember-breathe 2.4s ease-in-out infinite;
+}
+
+.animate-ink-caret {
+  animation: ink-caret 1.1s ease-in-out infinite;
+}

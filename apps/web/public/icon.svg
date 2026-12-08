@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Project Openworld Seal">
+  <rect width="128" height="128" rx="20" fill="#0c0b0a" />
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#8a6f4b" stroke-width="2.5" opacity="0.75" />
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#6e2d24" stroke-width="1.5" opacity="0.85" />
+  <path d="M64 26 L73 58 L64 102 L55 58 Z" fill="#d8cfc2" opacity="0.9" />
+  <circle cx="64" cy="58" r="4" fill="#8f3b2e" />
+</svg>
