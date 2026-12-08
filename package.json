@@ -1,0 +1,35 @@
+{
+  "name": "pjow-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Project Openworld (PJOW) — Gritty Dark Fantasy Axiomatic Sandbox MMORPG",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "npm run build -w @pjow/protocol && npm run typecheck -w @pjow/protocol && npm run typecheck -w @pjow/server && npm run typecheck -w @pjow/web && npm run typecheck -w @pjow/eval-suite",
+    "build": "npm run build -w @pjow/protocol && npm run build -w @pjow/server && npm run build -w @pjow/web && npm run build -w @pjow/eval-suite",
+    "test": "npm run build -w @pjow/protocol && npm test -w @pjow/protocol && npm test -w @pjow/server && npm test -w @pjow/web && npm test -w @pjow/eval-suite",
+    "eval": "npm run build -w @pjow/protocol && tsx packages/eval-suite/src/cli.ts",
+    "db:migrate": "npm run db:migrate -w @pjow/server",
+    "db:seed": "npm run db:seed -w @pjow/server",
+    "dev:server": "npm run dev -w @pjow/server",
+    "dev:web": "npm run dev -w @pjow/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "globals": "^16.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.8"
+  }
+}
